@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="O Oponente Imbatível — Jogo da Velha com Inteligência Artificial Simbólica Clássica usando o Algoritmo Minimax.">
+  <meta name="theme-color" content="#080B12">
+  
+  <title>O Oponente Imbatível | IA Simbólica Minimax</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Google Fonts: Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS Modular Architecture -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Screen reader live updates -->
+  <div id="live-announcer" class="sr-only" aria-live="polite"></div>
+
+  <!-- Header Full-Width (de ponta a ponta da tela) -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-container">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+            <path d="M14 14L22 22M22 14L14 22" stroke="#22D3A7" stroke-width="3" stroke-linecap="round" />
+            <circle cx="32" cy="32" r="6" stroke="#7C5CFC" stroke-width="3" />
+            <path d="M42 42L50 50M50 42L42 50" stroke="#5B8CFF" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>O Oponente Imbatível</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="badge ai">
+          <span class="badge-dot"></span>
+          IA Simbólica • Minimax
+        </span>
+        <button id="btn-sound-toggle" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: var(--text-xs);" aria-label="Alternar áudio">
+          🔊 Som Ativo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-wrapper">
+
+    <!-- Hero / Context Area -->
+    <section class="hero-section" aria-labelledby="hero-title">
+      <div class="hero-tag">
+        <span class="badge accent">100% Local no Navegador</span>
+      </div>
+      <h1 id="hero-title" class="hero-title">
+        Você consegue vencer o <span class="gradient-ai">Minimax</span>?
+      </h1>
+      <p class="hero-subtitle">
+        Uma demonstração interativa de IA Simbólica pura. A máquina analisa todos os estados futuros antes de cada jogada. 
+        <strong>Spoiler: no modo imbatível, você não vencerá.</strong>
+      </p>
+    </section>
+
+    <!-- Main Game Section (3-Column SaaS Layout) -->
+    <main class="main-content">
+      
+      <!-- Coluna Esquerda: Configurações & Controles -->
+      <aside class="sidebar-column" aria-label="Painel de Configurações">
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              Configurações
+            </h2>
+          </div>
+
+          <!-- Nível de Dificuldade -->
+          <div class="setting-group">
+            <span class="setting-label">Dificuldade da IA</span>
+            <div class="segmented-control" role="group" aria-label="Dificuldade">
+              <button class="seg-btn" data-difficulty="easy">Fácil</button>
+              <button class="seg-btn" data-difficulty="medium">Médio</button>
+              <button class="seg-btn active unbeatable" data-difficulty="unbeatable">Imbatível</button>
+            </div>
+          </div>
+
+          <!-- Escolha de Símbolo -->
+          <div class="setting-group">
+            <span class="setting-label">Seu Símbolo</span>
+            <div class="segmented-control" role="group" aria-label="Seu Símbolo">
+              <button class="seg-btn active" data-symbol="X">Jogar como X</button>
+              <button class="seg-btn" data-symbol="O">Jogar como O</button>
+            </div>
+          </div>
+
+          <!-- Quem Começa -->
+          <div class="setting-group">
+            <span class="setting-label">Quem Começa</span>
+            <div class="segmented-control" role="group" aria-label="Quem Começa">
+              <button class="seg-btn active" data-first="human">Você</button>
+              <button class="seg-btn" data-first="ai">IA</button>
+              <button class="seg-btn" data-first="random">Aleatório</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2);">
+            <button id="btn-new-game" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M23 4v6h-6"></path>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Nova Partida
+            </button>
+            <button id="btn-how-it-works" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              Como Funciona?
+            </button>
+          </div>
+        </div>
+
+        <!-- Placar e Estatísticas -->
+        <div class="glass-card panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"/>
+              </svg>
+              Placar Persistente
+            </h2>
+            <button id="btn-reset-score" class="btn-danger-ghost" title="Zerar estatísticas">Zerar</button>
+          </div>
+
+          <div class="scoreboard-grid">
+            <div class="score-tile score-player">
+              <span class="score-name">Você</span>
+              <span id="score-player" class="score-val">0</span>
+            </div>
+            <div class="score-tile score-draw">
+              <span class="score-name">Empates</span>
+              <span id="score-draw" class="score-val">0</span>
+            </div>
+            <div class="score-tile score-ai">
+              <span class="score-name">IA</span>
+              <span id="score-ai" class="score-val">0</span>
+            </div>
+          </div>
+
+          <!-- Histórico -->
+          <div class="setting-group" style="margin-top: var(--space-2);">
+            <span class="setting-label">Últimas Partidas</span>
+            <div id="history-list" class="history-list">
+              <div class="empty-history">Nenhuma partida registrada ainda.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Coluna Central: O Tabuleiro e HUD de Partida -->
+      <section class="center-column" aria-label="Área do Tabuleiro de Jogo">
+        
+        <!-- Game HUD: Versus & Turn Indicator -->
+        <div class="glass-card game-hud">
+          <div class="vs-header">
+            <!-- Jogador -->
+            <div id="human-player-box" class="player-box human-side active">
+              <div class="player-avatar">👤</div>
+              <div class="player-info">
+                <span class="player-label">Humano</span>
+                <span id="human-symbol-tag" class="player-symbol-tag">X</span>
+              </div>
+            </div>
+
+            <div class="vs-divider">VS</div>
+
+            <!-- IA -->
+            <div id="ai-player-box" class="player-box ai-side">
+              <div class="player-avatar">🤖</div>
+              <div class="player-info">
+                <span class="player-label">IA Minimax</span>
+                <span id="ai-symbol-tag" class="player-symbol-tag">O</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn & Status Announcement -->
+          <div id="turn-banner" class="turn-banner player-turn" role="status">
+            🟢 Sua vez de jogar
+          </div>
+        </div>
+
+        <!-- O Tabuleiro 3x3 -->
+        <div class="board-container" id="board-container">
+          <div class="board-grid" role="grid" aria-label="Tabuleiro do Jogo da Velha">
+            <!-- 9 Células acessíveis com atalho numérico -->
+            <button class="board-cell" data-index="0" aria-label="Linha 1, Coluna 1" role="gridcell"><span class="cell-keyboard-hint">1</span></button>
+            <button class="board-cell" data-index="1" aria-label="Linha 1, Coluna 2" role="gridcell"><span class="cell-keyboard-hint">2</span></button>
+            <button class="board-cell" data-index="2" aria-label="Linha 1, Coluna 3" role="gridcell"><span class="cell-keyboard-hint">3</span></button>
+            <button class="board-cell" data-index="3" aria-label="Linha 2, Coluna 1" role="gridcell"><span class="cell-keyboard-hint">4</span></button>
+            <button class="board-cell" data-index="4" aria-label="Linha 2, Coluna 2" role="gridcell"><span class="cell-keyboard-hint">5</span></button>
+            <button class="board-cell" data-index="5" aria-label="Linha 2, Coluna 3" role="gridcell"><span class="cell-keyboard-hint">6</span></button>
+            <button class="board-cell" data-index="6" aria-label="Linha 3, Coluna 1" role="gridcell"><span class="cell-keyboard-hint">7</span></button>
+            <button class="board-cell" data-index="7" aria-label="Linha 3, Coluna 2" role="gridcell"><span class="cell-keyboard-hint">8</span></button>
+            <button class="board-cell" data-index="8" aria-label="Linha 3, Coluna 3" role="gridcell"><span class="cell-keyboard-hint">9</span></button>
+          </div>
+        </div>
+
+        <!-- Dica de teclado -->
+        <p style="font-size: var(--text-xs); color: var(--text-dim); text-align: center;">
+          💡 Dica: Use as teclas <strong>1 a 9</strong> do teclado para jogar instantaneamente ou navegue via <strong>Tab / Enter</strong>.
+        </p>
+      </section>
+
+      <!-- Coluna Direita: Modo Educacional / Raciocínio da IA -->
+      <aside class="sidebar-column" aria-label="Telemetria Educacional da IA">
+        <div class="glass-card panel-card reasoning-panel" id="reasoning-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4M12 8h.01"></path>
+              </svg>
+              Raciocínio da IA
+            </h2>
+            <span class="badge ai">Telemetria Real</span>
+          </div>
+
+          <p style="font-size: var(--text-xs); color: var(--text-muted); line-height: 1.5;">
+            Métricas reais calculadas pelo algoritmo Minimax durante a exploração da árvore de busca na última jogada.
+          </p>
+
+          <!-- Grid de Métricas -->
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">Estados Analisados</span>
+              <div id="nodes-evaluated" class="metric-value">0</div>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Profundidade Máx</span>
+              <div id="max-depth" class="metric-value">0</div>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Tempo de Busca</span>
+              <div id="execution-time" class="metric-value">0 ms</div>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Melhor Posição</span>
+              <div id="best-move-pos" class="metric-value">—</div>
+            </div>
+          </div>
+
+          <!-- Tabela de Avaliação de Casas Candidatas -->
+          <div class="setting-group" style="margin-top: var(--space-1);">
+            <span class="setting-label">Avaliação dos Movimentos Candidatos</span>
+            <table class="candidate-moves-table">
+              <thead>
+                <tr>
+                  <th>Casa</th>
+                  <th>Pontuação</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="candidate-moves-body">
+                <tr>
+                  <td colspan="3" style="text-align: center; color: var(--text-dim);">Aguardando jogada da IA...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Resumo de Estatísticas Gerais -->
+          <div style="border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); margin-top: var(--space-1); font-size: var(--text-xs); display: flex; justify-content: space-between; color: var(--text-muted);">
+            <span>Total de Partidas: <strong id="stat-matches" style="color: var(--text-main);">0</strong></span>
+            <span>Taxa Vitória IA: <strong style="color: #A78BFA;">100% (ou empate)</strong></span>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div>
+        <strong>O Oponente Imbatível</strong> — Desenvolvido com HTML5, CSS3 Moderno e Algoritmo Minimax em JavaScript Vanilla.
+      </div>
+      <div class="footer-links">
+        <a href="#how-it-works" id="footer-how-link">Como Funciona a IA?</a>
+        <span>•</span>
+        <span>Zero Dependências Externas</span>
+        <span>•</span>
+        <span>100% Local & Seguro</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================================
+       MODAL: COMO FUNCIONA O MINIMAX? (EDUCACIONAL)
+       ====================================================================== -->
+  <div id="modal-how-it-works" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-title" style="font-size: var(--text-lg); display: flex; align-items: center; gap: var(--space-2);">
+          🧠 Como Funciona a IA Simbólica Minimax?
+        </h2>
+        <button class="btn-icon" data-close-modal aria-label="Fechar modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. O que é o Algoritmo Minimax?</h3>
+        <p>
+          O <strong>Minimax</strong> é um algoritmo clássico de teoria dos jogos e inteligência artificial simbólica utilizado para tomada de decisão em jogos competitivos de soma zero para dois jogadores (como Jogo da Velha, Xadrez e Damas).
+        </p>
+        <p>
+          Ele explora recursivamente todos os desfechos possíveis a partir do estado atual do tabuleiro, assumindo que <strong>ambos os jogadores tomarão sempre a decisão mais favorável para si</strong>.
+        </p>
+
+        <h3>2. O Conceito de MAX e MIN</h3>
+        <p>
+          A árvore de busca alterna entre dois tipos de turnos:
+        </p>
+        <ul>
+          <li><strong>MAX (Turno da IA):</strong> Tenta escolher a jogada que resulta na <em>maior</em> pontuação possível (+10).</li>
+          <li><strong>MIN (Turno do Humano):</strong> A IA calcula assumindo que o humano tentará <em>minimizar</em> a pontuação da IA (-10).</li>
+        </ul>
+
+        <h3>3. Pontuação Ponderada por Profundidade</h3>
+        <p>
+          Para que a IA vença o mais rápido possível e adie eventuais derrotas em cenários adversos, a pontuação leva em conta a profundidade da recursão:
+        </p>
+        <div class="modal-code-block">Vitória da IA:      +(10 - profundidade)   // Prefere vitórias rápidas
+Vitória do Humano:  -(10 - profundidade)   // Profundidade - 10
+Empate:              0                     // Resultado neutro</div>
+
+        <h3>4. Pseudocódigo Didático</h3>
+        <div class="modal-code-block">funcao minimax(tabuleiro, profundidade, isMaximizing):
+    se jogo_acabou(tabuleiro):
+        retornar avaliar_pontuacao(tabuleiro, profundidade)
+
+    se isMaximizing:
+        melhorScore = -Infinito
+        para cada jogada_valida em tabuleiro:
+            aplicar(jogada_valida)
+            score = minimax(tabuleiro, profundidade + 1, FALSO)
+            desfazer(jogada_valida)
+            melhorScore = max(melhorScore, score)
+        retornar melhorScore
+    senao:
+        melhorScore = +Infinito
+        para cada jogada_valida em tabuleiro:
+            aplicar(jogada_valida)
+            score = minimax(tabuleiro, profundidade + 1, VERDADEIRO)
+            desfazer(jogada_valida)
+            melhorScore = min(melhorScore, score)
+        retornar melhorScore</div>
+
+        <h3>5. Por que a IA é Imbatível?</h3>
+        <p>
+          O espaço de estados do Jogo da Velha possui apenas <strong>255.168 partidas possíveis</strong> (e menos de 5.478 estados únicos considerando rotações e simetrias). Como a IA consegue analisar 100% da árvore de decisão em frações de milissegundo, ela <em>sempre escolhe a ramificação matematicamente ótima</em>.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close-modal>Entendi, vamos jogar!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: CONFIRMAR REINÍCIO DE PLACAR
+       ====================================================================== -->
+  <div id="modal-reset-confirm" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="reset-modal-title" style="font-size: var(--text-base);">Zerar Placar e Histórico</h2>
+        <button class="btn-icon" data-close-modal aria-label="Fechar modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Tem certeza de que deseja zerar todas as estatísticas, vitórias, empates e histórico de partidas gravados no navegador?</p>
+      </div>
+      <div class="modal-footer" style="gap: var(--space-2);">
+        <button class="btn btn-secondary" data-close-modal>Cancelar</button>
+        <button id="btn-confirm-reset" class="btn btn-primary" style="background: var(--color-danger);">Confirmar Zeramento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript Application Bootstrap -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

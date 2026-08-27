@@ -1,0 +1,98 @@
+/* ==========================================================================
+   ANIMATIONS & MICRO-INTERACTIONS
+   ========================================================================== */
+
+/* Symbol Spawn Pop */
+@keyframes symbolPop {
+  0% {
+    transform: scale(0) rotate(-15deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.18) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.symbol-pop {
+  animation: symbolPop 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* AI Thinking Pulse */
+@keyframes aiPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(124, 92, 252, 0.2);
+    border-color: rgba(124, 92, 252, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(124, 92, 252, 0.6);
+    border-color: rgba(124, 92, 252, 0.8);
+  }
+}
+
+.thinking-pulse {
+  animation: aiPulse 1.2s infinite ease-in-out;
+}
+
+/* Winner Cell Glow */
+@keyframes winGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.03);
+    filter: brightness(1.25);
+  }
+}
+
+.winner-cell, .winner-cell-player {
+  animation: winGlow 1.5s infinite ease-in-out;
+}
+
+/* Drawing Line Animation */
+@keyframes dashDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.draw-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: dashDraw 400ms ease-out forwards;
+}
+
+/* Score Increment Flash */
+@keyframes scoreFlash {
+  0% {
+    transform: scale(1);
+    color: var(--text-main);
+  }
+  50% {
+    transform: scale(1.3);
+    color: var(--color-accent);
+  }
+  100% {
+    transform: scale(1);
+    color: var(--text-main);
+  }
+}
+
+.score-flash {
+  animation: scoreFlash 400ms ease-out;
+}
+
+/* Reduced Motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
